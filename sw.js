@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doubt-parking-lot-v3';
+const CACHE_NAME = 'doubt-parking-lot-v4';
 const ASSETS = [
   './',
   './index.html',
