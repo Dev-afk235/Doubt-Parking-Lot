@@ -45,7 +45,6 @@
       overflow-x: hidden;
     }
 
-    /* Ambient floating glass orbs behind the main card for real refraction depth */
     body::before,
     body::after {
       content: "";
@@ -74,7 +73,6 @@
       margin: 0 auto;
     }
 
-    /* Main elevated iPhone-style tinted blue liquid glass card */
     .tile {
       position: relative;
       min-height: calc(100vh - 62px);
@@ -101,7 +99,6 @@
       overflow: hidden;
     }
 
-    /* Top glassy reflection sweep */
     .tile::before {
       content: "";
       position: absolute;
@@ -146,7 +143,6 @@
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 12px var(--ok); }
 
-    /* Elevated glassy stat boxes */
     .stats-strip {
       position: relative; z-index: 1;
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
@@ -180,20 +176,28 @@
       border-radius: 18px;
       padding: 12px 14px;
       font-size: 0.9rem;
+      font-family: inherit;
       outline: none;
       box-shadow:
         inset 0 2px 6px rgba(0, 0, 0, 0.38),
         0 4px 12px rgba(2, 132, 199, 0.12);
     }
-    input::placeholder { color: rgba(186, 230, 253, 0.68); }
-    input:focus {
+    textarea {
+      resize: none;
+      height: 132px;
+      max-height: 210px;
+      overflow-y: auto;
+      line-height: 1.48;
+      margin-top: 12px;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(186, 230, 253, 0.68); }
+    input:focus, textarea:focus {
       border-color: rgba(125, 211, 252, 0.85);
       box-shadow:
         inset 0 2px 6px rgba(0, 0, 0, 0.32),
         0 0 0 3px rgba(56, 189, 248, 0.22);
     }
 
-    /* Elevated glassy buttons */
     button {
       border: 0;
       border-radius: 18px;
@@ -236,7 +240,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
-    /* All filters + backup + import strictly on ONE line */
     .toolbar-row {
       position: relative; z-index: 1;
       display: flex;
@@ -271,7 +274,7 @@
         0 3px 10px rgba(14, 165, 233, 0.14),
         inset 0 1px 0 rgba(255, 255, 255, 0.34);
     }
-    .item.solved { opacity: 0.70; }
+    .item.solved { opacity: 0.85; }
     .item.pinned {
       border-top: 1.5px solid rgba(224, 242, 254, 0.85);
       box-shadow:
@@ -286,6 +289,13 @@
       border-top: 1px solid rgba(224, 242, 254, 0.48);
       font-weight: 600;
     }
+    .draft-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      color: #fef08a;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      margin-left: 6px;
+    }
     .q-text { margin: 10px 0 6px; font-weight: 600; font-size: 0.96rem; line-height: 1.42; }
     .ans-text {
       font-size: 0.84rem; color: #e2fff1; margin: 6px 0 10px;
@@ -293,6 +303,13 @@
       background: linear-gradient(180deg, rgba(52, 211, 153, 0.20), rgba(16, 185, 129, 0.12));
       border-top: 1px solid rgba(167, 243, 208, 0.42);
       border-bottom: 1px solid rgba(6, 78, 59, 0.35);
+      white-space: pre-wrap;
+    }
+    .draft-text {
+      font-size: 0.82rem; color: #fef9c3; margin: 6px 0 10px;
+      padding: 8px 11px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.16), rgba(202, 138, 4, 0.10));
+      border-top: 1px solid rgba(254, 240, 138, 0.40);
       white-space: pre-wrap;
     }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
@@ -322,7 +339,6 @@
     .legal { text-align: center; font-size: 0.72rem; line-height: 1.55; color: var(--text-sub); }
     .legal p { margin: 6px 0 0; }
 
-    /* Elevated iPhone-style Glass Popup */
     .modal-backdrop {
       position: fixed; inset: 0;
       background: rgba(2, 8, 22, 0.72);
@@ -332,7 +348,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 370px; text-align: center; padding: 26px 22px; border-radius: 36px;
+      width: 100%; max-width: 380px; text-align: center; padding: 24px 20px; border-radius: 36px;
       background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(6, 26, 58, 0.68) 100%),
         linear-gradient(155deg, rgba(56, 189, 248, 0.34), rgba(10, 36, 78, 0.88));
@@ -340,10 +356,24 @@
       border-left: 1px solid rgba(186, 230, 253, 0.42);
       border-right: 1px solid rgba(186, 230, 253, 0.42);
       border-bottom: 1.5px solid rgba(4, 18, 42, 0.65);
+      backdrop-filter: blur(36px) saturate(210%) brightness(1.06);
+      -webkit-backdrop-filter: blur(36px) saturate(210%) brightness(1.06);
       box-shadow:
         0 32px 64px rgba(0, 0, 0, 0.68),
         0 10px 28px rgba(14, 165, 233, 0.32),
         inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    }
+    .modal-card.left { text-align: left; }
+    .modal-card .modal-q {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      margin: 6px 0 0;
+      padding: 8px 11px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(14, 56, 118, 0.24));
+      border-top: 1px solid rgba(224, 242, 254, 0.38);
+      max-height: 76px;
+      overflow-y: auto;
     }
     .modal-icon {
       width: 72px; height: 72px; border-radius: 24px;
@@ -351,7 +381,7 @@
       border: 1.5px solid rgba(224, 242, 254, 0.72);
       box-shadow: 0 12px 24px rgba(14, 165, 233, 0.38);
     }
-    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
     .modal-actions button { flex: 1; }
   </style>
 </head>
@@ -395,7 +425,6 @@
       </div>
     </form>
 
-    <!-- Single-line Toolbar: Open | Solved | All | Backup | Import -->
     <div class="toolbar-row">
       <button class="btn-glass active" data-filter="open" onclick="setFilter('open', this)">Open</button>
       <button class="btn-glass" data-filter="solved" onclick="setFilter('solved', this)">Solved</button>
@@ -422,6 +451,20 @@
   </div>
 </div>
 
+<!-- Glassy Solve / Note Modal -->
+<div class="modal-backdrop" id="editorModal" onclick="if(event.target.id==='editorModal')cancelEditorModal()">
+  <div class="modal-card left">
+    <h2 id="editorModalTitle" style="margin:0;font-size:1.12rem;">Solve Doubt</h2>
+    <div class="sub" id="editorModalSub">How solved</div>
+    <div class="modal-q" id="editorModalQuestion"></div>
+    <textarea id="editorModalTextarea" maxlength="600" placeholder="Write your solution or note here..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-glass" type="button" onclick="cancelEditorModal()">Cancel</button>
+      <button class="btn-primary" type="button" id="editorModalSaveBtn" onclick="saveEditorModal()">Solve</button>
+    </div>
+  </div>
+</div>
+
 <!-- Download Modal Popup (Only when NOT installed) -->
 <div class="modal-backdrop" id="installModal" onclick="if(event.target.id==='installModal')closeInstallModal()">
   <div class="modal-card">
@@ -441,6 +484,11 @@ const INSTALLED_KEY = 'gk_dev_doubt_parking_installed';
 let filter = 'open';
 let items = loadItems();
 
+let activeEditId = null;
+let activeEditMode = 'solve'; // 'solve' | 'note'
+let modalHistoryPushed = false;
+let closingViaPopstate = false;
+
 function isStandaloneApp() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -452,7 +500,11 @@ function isStandaloneApp() {
 function loadItems() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(raw) ? raw : [];
+    return Array.isArray(raw) ? raw.map(it => ({
+      ...it,
+      solveDraft: typeof it.solveDraft === 'string' ? it.solveDraft : '',
+      noteDraft: typeof it.noteDraft === 'string' ? it.noteDraft : ''
+    })) : [];
   } catch { return []; }
 }
 
@@ -472,6 +524,8 @@ document.getElementById('doubtForm').addEventListener('submit', (e) => {
     question: q,
     tag: tEl.value.trim() || 'General',
     answer: '',
+    solveDraft: '',
+    noteDraft: '',
     solved: false,
     pinned: false,
     createdAt: new Date().toLocaleDateString()
@@ -489,10 +543,114 @@ function setFilter(next, btn) {
   render();
 }
 
-function toggleSolved(id) {
+function openEditorModal(id, mode) {
   const it = items.find(x => x.id === id);
   if (!it) return;
-  it.solved = !it.solved;
+  activeEditId = id;
+  activeEditMode = mode;
+
+  const titleEl = document.getElementById('editorModalTitle');
+  const subEl = document.getElementById('editorModalSub');
+  const qEl = document.getElementById('editorModalQuestion');
+  const taEl = document.getElementById('editorModalTextarea');
+  const saveBtn = document.getElementById('editorModalSaveBtn');
+
+  qEl.textContent = it.question;
+
+  if (mode === 'solve') {
+    titleEl.textContent = 'Solve Doubt';
+    subEl.textContent = 'How solved';
+    taEl.value = it.solveDraft || it.answer || '';
+    taEl.placeholder = 'How solved...';
+    saveBtn.textContent = 'Solve';
+  } else {
+    titleEl.textContent = 'Note';
+    subEl.textContent = 'Note';
+    taEl.value = it.noteDraft || it.answer || '';
+    taEl.placeholder = 'Write your note here...';
+    saveBtn.textContent = 'Save Note';
+  }
+
+  document.getElementById('editorModal').classList.add('open');
+  try {
+    history.pushState({ editorModal: true, id, mode }, '', window.location.href);
+    modalHistoryPushed = true;
+  } catch {
+    modalHistoryPushed = false;
+  }
+  setTimeout(() => taEl.focus(), 80);
+}
+
+function closeEditorModalUI() {
+  document.getElementById('editorModal').classList.remove('open');
+  activeEditId = null;
+  modalHistoryPushed = false;
+}
+
+function cancelEditorModal() {
+  const it = items.find(x => x.id === activeEditId);
+  if (it) {
+    if (activeEditMode === 'solve') it.solveDraft = '';
+    else it.noteDraft = '';
+    saveItems();
+  }
+  const shouldPop = modalHistoryPushed;
+  closeEditorModalUI();
+  render();
+  if (shouldPop) {
+    closingViaPopstate = true;
+    history.back();
+  }
+}
+
+function saveEditorModal() {
+  const it = items.find(x => x.id === activeEditId);
+  if (!it) return;
+  const val = document.getElementById('editorModalTextarea').value.trim();
+  it.answer = val;
+  if (activeEditMode === 'solve') {
+    it.solved = true;
+    it.solveDraft = '';
+  } else {
+    it.noteDraft = '';
+  }
+  saveItems();
+  const shouldPop = modalHistoryPushed;
+  closeEditorModalUI();
+  render();
+  if (shouldPop) {
+    closingViaPopstate = true;
+    history.back();
+  }
+}
+
+function saveDraftOnSystemBack() {
+  if (!activeEditId) return;
+  const it = items.find(x => x.id === activeEditId);
+  const val = document.getElementById('editorModalTextarea').value.trim();
+  if (it && val) {
+    if (activeEditMode === 'solve') it.solveDraft = val;
+    else it.noteDraft = val;
+    saveItems();
+  }
+  closeEditorModalUI();
+  render();
+}
+
+window.addEventListener('popstate', () => {
+  if (closingViaPopstate) {
+    closingViaPopstate = false;
+    return;
+  }
+  if (document.getElementById('editorModal').classList.contains('open')) {
+    saveDraftOnSystemBack();
+  }
+});
+
+function reopenItem(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  it.solved = false;
   saveItems();
   render();
 }
@@ -501,16 +659,6 @@ function togglePin(id) {
   const it = items.find(x => x.id === id);
   if (!it) return;
   it.pinned = !it.pinned;
-  saveItems();
-  render();
-}
-
-function editAnswer(id) {
-  const it = items.find(x => x.id === id);
-  if (!it) return;
-  const ans = prompt('Add / update answer or note:', it.answer || '');
-  if (ans === null) return;
-  it.answer = ans.trim();
   saveItems();
   render();
 }
@@ -576,7 +724,9 @@ function render() {
       if (!qSearch) return true;
       return it.question.toLowerCase().includes(qSearch) ||
              it.tag.toLowerCase().includes(qSearch) ||
-             (it.answer || '').toLowerCase().includes(qSearch);
+             (it.answer || '').toLowerCase().includes(qSearch) ||
+             (it.solveDraft || '').toLowerCase().includes(qSearch) ||
+             (it.noteDraft || '').toLowerCase().includes(qSearch);
     })
     .sort((a, b) => Number(b.pinned) - Number(a.pinned));
 
@@ -590,9 +740,10 @@ function render() {
     const div = document.createElement('div');
     div.className = 'item' + (it.solved ? ' solved' : '') + (it.pinned ? ' pinned' : '');
 
+    const hasDraft = Boolean((it.solveDraft || '').trim() || (it.noteDraft || '').trim());
     const meta = document.createElement('div');
     meta.className = 'meta';
-    meta.innerHTML = `<span class="tag-chip">${it.pinned ? '📌 ' : ''}${escapeHtml(it.tag)}</span><span>${escapeHtml(it.createdAt)}</span>`;
+    meta.innerHTML = `<span><span class="tag-chip">${it.pinned ? '📌 ' : ''}${escapeHtml(it.tag)}</span>${hasDraft ? '<span class="draft-badge">Draft</span>' : ''}</span><span>${escapeHtml(it.createdAt)}</span>`;
 
     const q = document.createElement('div');
     q.className = 'q-text';
@@ -606,18 +757,31 @@ function render() {
       div.appendChild(ans);
     }
 
+    const draftPreview = (it.solveDraft || it.noteDraft || '').trim();
+    if (!it.solved && draftPreview) {
+      const dr = document.createElement('div');
+      dr.className = 'draft-text';
+      dr.textContent = 'Draft: ' + draftPreview;
+      div.appendChild(dr);
+    }
+
     const actions = document.createElement('div');
     actions.className = 'actions';
 
     const bSolve = document.createElement('button');
     bSolve.className = 'btn-primary';
-    bSolve.textContent = it.solved ? 'Reopen' : 'Solved';
-    bSolve.onclick = () => toggleSolved(it.id);
+    if (it.solved) {
+      bSolve.textContent = 'Reopen';
+      bSolve.onclick = () => reopenItem(it.id);
+    } else {
+      bSolve.textContent = 'Solve';
+      bSolve.onclick = () => openEditorModal(it.id, 'solve');
+    }
 
     const bAns = document.createElement('button');
     bAns.className = 'btn-glass';
     bAns.textContent = 'Note';
-    bAns.onclick = () => editAnswer(it.id);
+    bAns.onclick = () => openEditorModal(it.id, 'note');
 
     const bPin = document.createElement('button');
     bPin.className = 'btn-glass';
@@ -635,7 +799,6 @@ function render() {
   });
 }
 
-/* Download Modal Popup (Only when NOT installed) */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
