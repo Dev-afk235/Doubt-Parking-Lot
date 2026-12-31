@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Doubt Parking Lot — Gk Dev Kumar Multipurpose</title>
+  <meta name="theme-color" content="#08162e" />
+
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <style>
+    :root {
+      --bg-deep: #030916;
+      --bg-mid: #081a38;
+      --bg-glow: #0c356a;
+
+      --glass-tint: rgba(56, 165, 255, 0.16);
+      --glass-tint-strong: rgba(24, 96, 196, 0.28);
+      --glass-edge-top: rgba(224, 244, 255, 0.62);
+      --glass-edge-side: rgba(147, 213, 255, 0.34);
+      --glass-edge-bottom: rgba(12, 42, 86, 0.55);
+
+      --text-main: #f2f9ff;
+      --text-sub: #c2e6ff;
+      --ok: #34d399;
+      --accent: #60c8ff;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      padding: 18px 14px 44px;
+      background:
+        radial-gradient(620px 420px at 12% 8%, rgba(56, 189, 248, 0.55), transparent 60%),
+        radial-gradient(520px 460px at 90% 14%, rgba(37, 99, 235, 0.52), transparent 62%),
+        radial-gradient(600px 420px at 50% 96%, rgba(14, 165, 233, 0.42), transparent 58%),
+        linear-gradient(155deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-glow) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* Ambient floating glass orbs behind the main card for real refraction depth */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(42px);
+      opacity: 0.55;
+    }
+    body::before {
+      width: 240px; height: 240px;
+      top: -40px; right: -40px;
+      background: radial-gradient(circle, #7dd3fc, #0284c7 65%, transparent);
+    }
+    body::after {
+      width: 260px; height: 260px;
+      bottom: 40px; left: -70px;
+      background: radial-gradient(circle, #38bdf8, #1d4ed8 65%, transparent);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Main elevated iPhone-style tinted blue liquid glass card */
+    .tile {
+      position: relative;
+      min-height: calc(100vh - 62px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 40px;
+      padding: 24px 20px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 22%, rgba(8, 32, 72, 0.28) 100%),
+        linear-gradient(145deg, rgba(56, 189, 248, 0.24), rgba(16, 56, 118, 0.42) 55%, rgba(6, 20, 48, 0.62));
+      border-top: 1.5px solid var(--glass-edge-top);
+      border-left: 1px solid var(--glass-edge-side);
+      border-right: 1px solid var(--glass-edge-side);
+      border-bottom: 1.5px solid var(--glass-edge-bottom);
+      backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
+      -webkit-backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
+      box-shadow:
+        0 32px 68px rgba(0, 0, 0, 0.62),
+        0 12px 28px rgba(14, 165, 233, 0.28),
+        0 2px 6px rgba(2, 132, 199, 0.22),
+        inset 0 2px 1px rgba(255, 255, 255, 0.48),
+        inset 0 18px 34px rgba(186, 230, 253, 0.14),
+        inset 0 -2px 6px rgba(2, 12, 32, 0.52);
+      overflow: hidden;
+    }
+
+    /* Top glassy reflection sweep */
+    .tile::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 160px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(186, 230, 253, 0.08) 45%, transparent 100%);
+      pointer-events: none;
+    }
+
+    @supports (corner-shape: squircle) {
+      .tile { corner-shape: squircle; border-radius: 50px; }
+      button, input, textarea, .item, .stat-box, .modal-card, .star-btn, .tag-chip, .logo { corner-shape: squircle; }
+    }
+
+    .row { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 54px; height: 54px; border-radius: 18px;
+      object-fit: cover;
+      border: 1.5px solid rgba(224, 242, 254, 0.65);
+      box-shadow:
+        0 10px 22px rgba(2, 132, 199, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      flex-shrink: 0;
+    }
+    h1 {
+      font-size: 1.18rem; margin: 0; font-weight: 700;
+      text-shadow: 0 1px 8px rgba(125, 211, 252, 0.35);
+    }
+    .sub { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      color: var(--text-main);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(56, 189, 248, 0.16));
+      border-top: 1px solid rgba(224, 242, 254, 0.62);
+      border-left: 1px solid rgba(186, 230, 253, 0.32);
+      border-right: 1px solid rgba(186, 230, 253, 0.32);
+      border-bottom: 1px solid rgba(7, 29, 64, 0.45);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+
+    /* Elevated glassy stat boxes */
+    .stats-strip {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+      margin-top: 18px;
+    }
+    .stat-box {
+      padding: 13px 10px; border-radius: 22px; text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(14, 56, 118, 0.34) 100%);
+      border-top: 1px solid rgba(224, 242, 254, 0.52);
+      border-left: 1px solid rgba(186, 230, 253, 0.24);
+      border-right: 1px solid rgba(186, 230, 253, 0.24);
+      border-bottom: 1px solid rgba(4, 18, 42, 0.5);
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+    .stat-val { font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; }
+
+    .form { position: relative; z-index: 1; display: grid; gap: 10px; margin-top: 18px; }
+    .add-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+    input, textarea {
+      width: 100%; min-width: 0;
+      color: var(--text-main);
+      background: linear-gradient(180deg, rgba(3, 14, 34, 0.62), rgba(8, 28, 62, 0.52));
+      border-top: 1px solid rgba(12, 36, 74, 0.7);
+      border-left: 1px solid rgba(125, 211, 252, 0.22);
+      border-right: 1px solid rgba(125, 211, 252, 0.22);
+      border-bottom: 1px solid rgba(224, 242, 254, 0.38);
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      outline: none;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.38),
+        0 4px 12px rgba(2, 132, 199, 0.12);
+    }
+    input::placeholder { color: rgba(186, 230, 253, 0.68); }
+    input:focus {
+      border-color: rgba(125, 211, 252, 0.85);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.32),
+        0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    /* Elevated glassy buttons */
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    button:active { transform: translateY(1px) scale(0.98); }
+
+    .btn-primary {
+      color: #03203b;
+      background: linear-gradient(180deg, #d8f3ff 0%, #67cbff 42%, #0ea5e9 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid rgba(3, 105, 161, 0.72);
+      box-shadow:
+        0 10px 22px rgba(14, 165, 233, 0.42),
+        0 3px 6px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .btn-glass {
+      color: var(--text-main);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(28, 102, 198, 0.22) 100%);
+      border-top: 1px solid rgba(224, 242, 254, 0.50);
+      border-left: 1px solid rgba(186, 230, 253, 0.24);
+      border-right: 1px solid rgba(186, 230, 253, 0.24);
+      border-bottom: 1px solid rgba(4, 18, 42, 0.48);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+    .btn-glass.active {
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.48) 0%, rgba(14, 116, 214, 0.48) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid rgba(7, 89, 133, 0.65);
+      box-shadow:
+        0 8px 20px rgba(14, 165, 233, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    /* All filters + backup + import strictly on ONE line */
+    .toolbar-row {
+      position: relative; z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 1px 6px;
+    }
+    .toolbar-row::-webkit-scrollbar { display: none; }
+    .toolbar-row button {
+      flex: 1 0 auto;
+      white-space: nowrap;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+
+    .list { position: relative; z-index: 1; display: grid; gap: 11px; margin-top: 14px; }
+    .item {
+      border-radius: 24px;
+      padding: 15px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(12, 48, 102, 0.40) 100%);
+      border-top: 1px solid rgba(224, 242, 254, 0.48);
+      border-left: 1px solid rgba(186, 230, 253, 0.22);
+      border-right: 1px solid rgba(186, 230, 253, 0.22);
+      border-bottom: 1.5px solid rgba(4, 18, 42, 0.52);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.36),
+        0 3px 10px rgba(14, 165, 233, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+    .item.solved { opacity: 0.70; }
+    .item.pinned {
+      border-top: 1.5px solid rgba(224, 242, 254, 0.85);
+      box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.40),
+        0 0 18px rgba(56, 189, 248, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    }
+    .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--text-sub); }
+    .tag-chip {
+      padding: 3px 10px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.28), rgba(14, 165, 233, 0.18));
+      border-top: 1px solid rgba(224, 242, 254, 0.48);
+      font-weight: 600;
+    }
+    .q-text { margin: 10px 0 6px; font-weight: 600; font-size: 0.96rem; line-height: 1.42; }
+    .ans-text {
+      font-size: 0.84rem; color: #e2fff1; margin: 6px 0 10px;
+      padding: 9px 11px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.20), rgba(16, 185, 129, 0.12));
+      border-top: 1px solid rgba(167, 243, 208, 0.42);
+      border-bottom: 1px solid rgba(6, 78, 59, 0.35);
+      white-space: pre-wrap;
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .actions button { padding: 7px 11px; font-size: 0.78rem; }
+    .empty { text-align: center; color: var(--text-sub); padding: 26px 12px; font-size: 0.9rem; }
+
+    .footer-area {
+      position: relative; z-index: 1;
+      margin-top: auto; padding-top: 24px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .star-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border-radius: 22px; text-decoration: none;
+      font-weight: 700; font-size: 0.92rem; color: #f8fafc;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(16, 56, 118, 0.56) 100%);
+      border-top: 1px solid rgba(224, 242, 254, 0.62);
+      border-left: 1px solid rgba(186, 230, 253, 0.28);
+      border-right: 1px solid rgba(186, 230, 253, 0.28);
+      border-bottom: 1.5px solid rgba(4, 18, 42, 0.55);
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.40),
+        0 4px 12px rgba(14, 165, 233, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    }
+    .star-icon { color: #facc15; font-size: 1rem; text-shadow: 0 0 10px rgba(250, 204, 21, 0.55); }
+    .legal { text-align: center; font-size: 0.72rem; line-height: 1.55; color: var(--text-sub); }
+    .legal p { margin: 6px 0 0; }
+
+    /* Elevated iPhone-style Glass Popup */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 8, 22, 0.72);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1150;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 370px; text-align: center; padding: 26px 22px; border-radius: 36px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(6, 26, 58, 0.68) 100%),
+        linear-gradient(155deg, rgba(56, 189, 248, 0.34), rgba(10, 36, 78, 0.88));
+      border-top: 1.5px solid rgba(255, 255, 255, 0.72);
+      border-left: 1px solid rgba(186, 230, 253, 0.42);
+      border-right: 1px solid rgba(186, 230, 253, 0.42);
+      border-bottom: 1.5px solid rgba(4, 18, 42, 0.65);
+      box-shadow:
+        0 32px 64px rgba(0, 0, 0, 0.68),
+        0 10px 28px rgba(14, 165, 233, 0.32),
+        inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    }
+    .modal-icon {
+      width: 72px; height: 72px; border-radius: 24px;
+      object-fit: cover; margin: 0 auto 12px; display: block;
+      border: 1.5px solid rgba(224, 242, 254, 0.72);
+      box-shadow: 0 12px 24px rgba(14, 165, 233, 0.38);
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-actions button { flex: 1; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tile">
+    <div class="row">
+      <div class="brand">
+        <img src="./icon.png" alt="Logo" class="logo" />
+        <div>
+          <h1>Doubt Parking Lot</h1>
+          <div class="sub">Gk Dev Kumar Multipurpose</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="dot"></span>
+        <span>Offline</span>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-val" id="statOpen">0</div>
+        <div class="stat-lbl">Open</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statSolved">0</div>
+        <div class="stat-lbl">Solved</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-lbl">Total</div>
+      </div>
+    </div>
+
+    <form class="form" id="doubtForm">
+      <input id="questionInput" placeholder="Write your question or doubt..." required />
+      <div class="add-row">
+        <input id="tagInput" placeholder="Tag (e.g. Science, Math, Work)" />
+        <button class="btn-primary" type="submit">Park</button>
+      </div>
+    </form>
+
+    <!-- Single-line Toolbar: Open | Solved | All | Backup | Import -->
+    <div class="toolbar-row">
+      <button class="btn-glass active" data-filter="open" onclick="setFilter('open', this)">Open</button>
+      <button class="btn-glass" data-filter="solved" onclick="setFilter('solved', this)">Solved</button>
+      <button class="btn-glass" data-filter="all" onclick="setFilter('all', this)">All</button>
+      <button class="btn-glass" onclick="exportBackup()">Backup</button>
+      <button class="btn-glass" onclick="document.getElementById('importFile').click()">Import</button>
+      <input id="importFile" type="file" accept=".bak,.txt,application/octet-stream" style="display:none" onchange="importBackup(event)" />
+    </div>
+
+    <input id="searchInput" placeholder="Search doubts or tags..." style="margin-top:10px;position:relative;z-index:1;" oninput="render()" />
+
+    <div class="list" id="list"></div>
+
+    <div class="footer-area">
+      <a class="star-btn" href="https://github.com/Dev-afk235/Doubt-Parking-Lot/" target="_blank" rel="noopener noreferrer">
+        <span class="star-icon">★</span>
+        <span>Give us star on GitHub</span>
+      </a>
+      <div class="legal">
+        <p>AI-Generated Notice: This project and its source files are AI-generated (no manual coding or line-by-line review by the uploader).</p>
+        <p>Legal Disclaimer: Provided "as is" without warranty of any kind, express or implied. Use at your own risk. The uploader, maintainers, and AI are not liable for any misuse, bugs, service-worker caching issues, or data loss (including localStorage data).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Download Modal Popup (Only when NOT installed) -->
+<div class="modal-backdrop" id="installModal" onclick="if(event.target.id==='installModal')closeInstallModal()">
+  <div class="modal-card">
+    <img src="./icon.png" alt="Icon" class="modal-icon" />
+    <h2 style="margin:0 0 6px;font-size:1.15rem;">Download Doubt Parking Lot</h2>
+    <div class="sub">Install offline PWA — Gk Dev Kumar Multipurpose</div>
+    <div class="modal-actions">
+      <button class="btn-glass" onclick="closeInstallModal()">Close</button>
+      <button class="btn-primary" onclick="triggerInstall()">Install</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'gk_dev_doubt_parking_lot_v2';
+const INSTALLED_KEY = 'gk_dev_doubt_parking_installed';
+let filter = 'open';
+let items = loadItems();
+
+function isStandaloneApp() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function loadItems() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(raw) ? raw : [];
+  } catch { return []; }
+}
+
+function saveItems() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch {}
+}
+
+document.getElementById('doubtForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const qEl = document.getElementById('questionInput');
+  const tEl = document.getElementById('tagInput');
+  const q = qEl.value.trim();
+  if (!q) return;
+
+  items.unshift({
+    id: 'd_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+    question: q,
+    tag: tEl.value.trim() || 'General',
+    answer: '',
+    solved: false,
+    pinned: false,
+    createdAt: new Date().toLocaleDateString()
+  });
+  qEl.value = '';
+  tEl.value = '';
+  saveItems();
+  render();
+});
+
+function setFilter(next, btn) {
+  filter = next;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  render();
+}
+
+function toggleSolved(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  it.solved = !it.solved;
+  saveItems();
+  render();
+}
+
+function togglePin(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  it.pinned = !it.pinned;
+  saveItems();
+  render();
+}
+
+function editAnswer(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  const ans = prompt('Add / update answer or note:', it.answer || '');
+  if (ans === null) return;
+  it.answer = ans.trim();
+  saveItems();
+  render();
+}
+
+function removeItem(id) {
+  items = items.filter(x => x.id !== id);
+  saveItems();
+  render();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'doubt-parking-lot-backup.bak';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (Array.isArray(parsed)) {
+        items = parsed;
+        saveItems();
+        render();
+      } else {
+        alert('Invalid backup file.');
+      }
+    } catch {
+      alert('Could not read backup file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function render() {
+  const openCount = items.filter(x => !x.solved).length;
+  const solvedCount = items.filter(x => x.solved).length;
+  document.getElementById('statOpen').textContent = openCount;
+  document.getElementById('statSolved').textContent = solvedCount;
+  document.getElementById('statTotal').textContent = items.length;
+
+  const qSearch = document.getElementById('searchInput').value.trim().toLowerCase();
+  const list = document.getElementById('list');
+
+  const filtered = items
+    .filter(it => {
+      if (filter === 'open' && it.solved) return false;
+      if (filter === 'solved' && !it.solved) return false;
+      if (!qSearch) return true;
+      return it.question.toLowerCase().includes(qSearch) ||
+             it.tag.toLowerCase().includes(qSearch) ||
+             (it.answer || '').toLowerCase().includes(qSearch);
+    })
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned));
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">No doubts in this view.</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  filtered.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'item' + (it.solved ? ' solved' : '') + (it.pinned ? ' pinned' : '');
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML = `<span class="tag-chip">${it.pinned ? '📌 ' : ''}${escapeHtml(it.tag)}</span><span>${escapeHtml(it.createdAt)}</span>`;
+
+    const q = document.createElement('div');
+    q.className = 'q-text';
+    q.textContent = it.question;
+    div.append(meta, q);
+
+    if (it.answer) {
+      const ans = document.createElement('div');
+      ans.className = 'ans-text';
+      ans.textContent = it.answer;
+      div.appendChild(ans);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const bSolve = document.createElement('button');
+    bSolve.className = 'btn-primary';
+    bSolve.textContent = it.solved ? 'Reopen' : 'Solved';
+    bSolve.onclick = () => toggleSolved(it.id);
+
+    const bAns = document.createElement('button');
+    bAns.className = 'btn-glass';
+    bAns.textContent = 'Note';
+    bAns.onclick = () => editAnswer(it.id);
+
+    const bPin = document.createElement('button');
+    bPin.className = 'btn-glass';
+    bPin.textContent = it.pinned ? 'Unpin' : 'Pin';
+    bPin.onclick = () => togglePin(it.id);
+
+    const bDel = document.createElement('button');
+    bDel.className = 'btn-glass';
+    bDel.textContent = 'Delete';
+    bDel.onclick = () => removeItem(it.id);
+
+    actions.append(bSolve, bAns, bPin, bDel);
+    div.appendChild(actions);
+    list.appendChild(div);
+  });
+}
+
+/* Download Modal Popup (Only when NOT installed) */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  if (isStandaloneApp() || localStorage.getItem(INSTALLED_KEY) === '1') return;
+  deferredPrompt = e;
+  openInstallModal();
+});
+window.addEventListener('appinstalled', () => {
+  localStorage.setItem(INSTALLED_KEY, '1');
+  closeInstallModal();
+});
+function openInstallModal() {
+  if (isStandaloneApp() || localStorage.getItem(INSTALLED_KEY) === '1') return;
+  document.getElementById('installModal').classList.add('open');
+}
+function closeInstallModal() {
+  document.getElementById('installModal').classList.remove('open');
+}
+async function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (res && res.outcome === 'accepted') localStorage.setItem(INSTALLED_KEY, '1');
+    closeInstallModal();
+  } else {
+    alert('Use browser menu (⋮ or Share) → Add to Home Screen / Install App.');
+    closeInstallModal();
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+if (isStandaloneApp()) {
+  localStorage.setItem(INSTALLED_KEY, '1');
+}
+
+render();
+setTimeout(() => {
+  if (!isStandaloneApp() && localStorage.getItem(INSTALLED_KEY) !== '1') {
+    openInstallModal();
+  }
+}, 1200);
+</script>
+</body>
+</html>
