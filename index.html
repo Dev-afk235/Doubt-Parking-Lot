@@ -348,7 +348,6 @@
     }
     .modal-backdrop.open { display: flex; }
 
-    /* Download pop-up: Home UI जैसा glassy effect, ज़्यादा dark नहीं */
     #installModal.modal-backdrop {
       background: rgba(4, 16, 38, 0.36);
       backdrop-filter: blur(8px) saturate(145%);
@@ -504,7 +503,7 @@
   </div>
 </div>
 
-<!-- Download Modal Popup (Only when NOT installed) -->
+<!-- Download Modal Popup -->
 <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" onclick="closeInstallBackdrop(event)">
   <div class="modal-card">
     <img src="./icon.png" alt="Icon" class="modal-icon" />
@@ -519,7 +518,6 @@
 
 <script>
 const STORAGE_KEY = 'gk_dev_doubt_parking_lot_v2';
-const INSTALLED_KEY = 'gk_dev_doubt_parking_installed';
 let filter = 'open';
 let items = loadItems();
 
@@ -851,16 +849,15 @@ function render() {
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
-  if (isStandaloneApp() || localStorage.getItem(INSTALLED_KEY) === '1') return;
   deferredPrompt = e;
-  openInstallModal();
+  if (!isStandaloneApp()) openInstallModal();
 });
 window.addEventListener('appinstalled', () => {
-  localStorage.setItem(INSTALLED_KEY, '1');
+  deferredPrompt = null;
   closeInstallModal();
 });
 function openInstallModal() {
-  if (isStandaloneApp() || localStorage.getItem(INSTALLED_KEY) === '1') return;
+  if (isStandaloneApp()) return;
   document.getElementById('installModal').classList.add('open');
 }
 function closeInstallModal() {
@@ -873,31 +870,30 @@ function closeInstallBackdrop(event) {
 }
 async function triggerInstall() {
   if (deferredPrompt) {
-    deferredPrompt.prompt();
-    const res = await deferredPrompt.userChoice;
+    const promptEvent = deferredPrompt;
     deferredPrompt = null;
-    if (res && res.outcome === 'accepted') localStorage.setItem(INSTALLED_KEY, '1');
+    promptEvent.prompt();
+    await promptEvent.userChoice.catch(() => {});
     closeInstallModal();
-  } else {
-    alert('Use browser menu (⋮ or Share) → Add to Home Screen / Install App.');
-    closeInstallModal();
+    return;
   }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  alert(
+    isIOS
+      ? 'Safari में Share (↑) → Add to Home Screen दबाएँ।'
+      : 'Browser menu (⋮) → Install app / Add to Home Screen दबाएँ।'
+  );
+  closeInstallModal();
 }
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 
-if (isStandaloneApp()) {
-  localStorage.setItem(INSTALLED_KEY, '1');
-}
-
 render();
-setTimeout(() => {
-  if (!isStandaloneApp() && localStorage.getItem(INSTALLED_KEY) !== '1') {
-    openInstallModal();
-  }
-}, 1200);
+if (!isStandaloneApp()) {
+  openInstallModal();
+}
 </script>
 </body>
 </html>
