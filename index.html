@@ -347,6 +347,45 @@
       display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1150;
     }
     .modal-backdrop.open { display: flex; }
+
+    /* Download pop-up: Home UI जैसा glassy effect, ज़्यादा dark नहीं */
+    #installModal.modal-backdrop {
+      background: rgba(4, 16, 38, 0.36);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
+    }
+    #installModal .modal-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 38px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 26%, rgba(8, 32, 72, 0.30) 100%),
+        linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(16, 56, 118, 0.46) 55%, rgba(6, 20, 48, 0.64));
+      border-top: 1.5px solid var(--glass-edge-top);
+      border-left: 1px solid var(--glass-edge-side);
+      border-right: 1px solid var(--glass-edge-side);
+      border-bottom: 1.5px solid var(--glass-edge-bottom);
+      backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
+      -webkit-backdrop-filter: blur(36px) saturate(210%) brightness(1.08);
+      box-shadow:
+        0 30px 62px rgba(0, 0, 0, 0.50),
+        0 12px 28px rgba(14, 165, 233, 0.28),
+        inset 0 2px 1px rgba(255, 255, 255, 0.50),
+        inset 0 18px 34px rgba(186, 230, 253, 0.14);
+    }
+    #installModal .modal-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 112px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(186, 230, 253, 0.08) 55%, transparent 100%);
+      pointer-events: none;
+    }
+    #installModal .modal-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
     .modal-card {
       width: 100%; max-width: 380px; text-align: center; padding: 24px 20px; border-radius: 36px;
       background:
@@ -466,14 +505,14 @@
 </div>
 
 <!-- Download Modal Popup (Only when NOT installed) -->
-<div class="modal-backdrop" id="installModal" onclick="if(event.target.id==='installModal')closeInstallModal()">
+<div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" onclick="closeInstallBackdrop(event)">
   <div class="modal-card">
     <img src="./icon.png" alt="Icon" class="modal-icon" />
-    <h2 style="margin:0 0 6px;font-size:1.15rem;">Download Doubt Parking Lot</h2>
+    <h2 id="installModalTitle" style="margin:0 0 6px;font-size:1.15rem;">Download Doubt Parking Lot</h2>
     <div class="sub">Install offline PWA — Gk Dev Kumar Multipurpose</div>
     <div class="modal-actions">
-      <button class="btn-glass" onclick="closeInstallModal()">Close</button>
-      <button class="btn-primary" onclick="triggerInstall()">Install</button>
+      <button class="btn-glass" type="button" onclick="closeInstallModal()">Close</button>
+      <button class="btn-primary" type="button" onclick="triggerInstall()">Install</button>
     </div>
   </div>
 </div>
@@ -642,8 +681,18 @@ window.addEventListener('popstate', () => {
     closingViaPopstate = false;
     return;
   }
+  if (document.getElementById('installModal').classList.contains('open')) {
+    closeInstallModal();
+    return;
+  }
   if (document.getElementById('editorModal').classList.contains('open')) {
     saveDraftOnSystemBack();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('installModal').classList.contains('open')) {
+    closeInstallModal();
   }
 });
 
@@ -816,6 +865,11 @@ function openInstallModal() {
 }
 function closeInstallModal() {
   document.getElementById('installModal').classList.remove('open');
+}
+function closeInstallBackdrop(event) {
+  if (event.target && event.target.id === 'installModal') {
+    closeInstallModal();
+  }
 }
 async function triggerInstall() {
   if (deferredPrompt) {
